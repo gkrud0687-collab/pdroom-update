@@ -49,6 +49,28 @@ for c in man['characters']:
             if f not in out: continue
             dx, dy, s = out[f]; k = s / ws
             out[f] = [round(dx - wdx * k, 1), round(dy - wdy * k, 1), round(k, 3), 'side']
+# 꼬리에 다는 장식(족제비 리본): 머리 대신 꼬리 끝의 갈색 털 덩어리 가운데를 따라가요 (크기는 그대로)
+TAIL = {'ferret'}
+def tail_center(path):
+    a = np.array(Image.open(A + path).convert('RGBA')).astype(int)
+    r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
+    m = (al > 200) & (r > 80) & (r < 175) & (r - g > 12) & (r - g < 45) & (r - b > 15) & (g > 55)
+    m = ndimage.binary_opening(m, iterations=2)
+    lab, n = ndimage.label(m)
+    if not n: return None
+    sizes = ndimage.sum(m, lab, range(1, n + 1))
+    ys, xs = np.where(lab == 1 + int(np.argmax(sizes)))
+    return xs.mean(), ys.mean()
+for c in man['characters']:
+    if c['id'] not in TAIL: continue
+    bases = {'front': tail_center(f"characters/{c['id']}/{c['id']}_idle_01.png"),
+             'side': tail_center(f"characters/{c['id']}/{c['id']}_walk_01.png")}
+    for anim_name, anim in c['anims'].items():
+        v = 'front' if anim_name == 'idle' else 'side'
+        for f in anim['frames']:
+            t = tail_center(f)
+            if t is None: out.pop(f, None); continue
+            out[f] = [round(t[0] - bases[v][0], 1), round(t[1] - bases[v][1], 1), 1.0, v]
 # 그림마다 눈으로 보고 더 옮긴 값([ox, oy] 또는 "hide") 머리 꼭대기만으로는 안 맞는 그림이 있어서, 눈으로 보고 그림마다 더 옮긴 값([ox, oy] 또는 "hide")
 tune = json.load(open('scripts/decotune.json'))
 for f, t in tune.items():

@@ -16,7 +16,7 @@ const SANTA_ON = true;
 const DECO = {
   monkey: 'deco/santa_hat_monkey.png', otter: 'deco/santa_hat_otter.png',   // 산타모자
   fennec: { front: 'deco/holly_fennec_front.png', side: 'deco/holly_fennec_side.png' },   // 귀 밑 호랑가시나무
-  // ferret: 꼬리 리본 그림 받으면 추가
+  ferret: { front: 'deco/ribbon_ferret_front.png', side: 'deco/ribbon_ferret_side.png' }, // 꼬리 리본
 };
 const HAT_CHARS = new Set(['monkey', 'otter']);   // 모자 쓴 캐릭터만 이름표를 조금 올려요
 
