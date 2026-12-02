@@ -17,6 +17,30 @@
   .pet img.spr { width: 100%; height: 100%; display: block; pointer-events: none; }
   .pet img.santa { position: absolute; pointer-events: none; }
   .pet.held { cursor: grabbing; }
+  .pet .snow[hidden] { display: none; }
+  /* ❄️ 캐릭터 위에 내리는 눈 (캐릭터를 따라다녀요) */
+  .pet .snow { position: absolute; left: -12%; width: 124%; top: 2%; height: 86%; pointer-events: none; overflow: hidden; z-index: 1; }
+  .pet .flake {
+    position: absolute; top: -8px; width: var(--s); height: var(--s); border-radius: 50%;
+    background: #fff; box-shadow: 0 0 0 1px rgba(120,140,175,.45), 0 0 4px rgba(255,255,255,.9);
+    animation: snowfall var(--t) linear var(--dl) infinite, snowsway calc(var(--t) / 2) ease-in-out var(--dl) infinite alternate;
+    opacity: 0;
+  }
+  @keyframes snowfall { 0% { top: -8px; opacity: 0; } 12% { opacity: .95; } 80% { opacity: .95; } 100% { top: 100%; opacity: 0; } }
+  @keyframes snowsway { from { margin-left: -5px; } to { margin-left: 5px; } }
+  /* ☁️ 가끔 머리 위에 나타나는 구름 */
+  .pet .cloud {
+    position: absolute; left: 50%; top: 4%; width: 64px; height: 22px; margin-left: -32px; z-index: 2; pointer-events: none;
+    background: #fff; border: 2.5px solid #9aa8c4; border-radius: 999px; opacity: 0;
+    animation: cloudin 9s ease-in-out forwards;
+  }
+  .pet .cloud::before, .pet .cloud::after {
+    content: ''; position: absolute; background: #fff; border: 2.5px solid #9aa8c4; border-bottom: none; border-radius: 999px 999px 0 0;
+  }
+  .pet .cloud::before { width: 26px; height: 14px; left: 8px; top: -14px; }
+  .pet .cloud::after { width: 32px; height: 18px; left: 24px; top: -18px; }
+  @keyframes cloudin { 0% { opacity: 0; transform: translateY(-6px); } 12%, 85% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-4px); } }
+
   .pet.gone { display: none; }
   .tag {
     z-index: 11; transform: translate(-50%, -100%); white-space: nowrap; pointer-events: none;

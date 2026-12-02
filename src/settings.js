@@ -39,6 +39,7 @@ async function render() {
     el('div', { class: 'sec' }, el('h3', { text: '🐾 캐릭터' }),
       opt('방해금지', sw(config.dnd, (v) => window.api.setConfig({ dnd: v })), '던지기를 막고, 쪽지는 모아 뒀다가 끄면 도착해요'),
       opt('내 캐릭터 숨기기', sw(config.hide?.mine, (v) => window.api.setConfig({ hide: { ...(config.hide || {}), mine: v } }))),
+      opt('🎄 크리스마스 꾸미기', sw(config.santa !== false, (v) => window.api.setConfig({ santa: v })), '12월에만: 모자·장식, 눈, 가끔 구름'),
       opt('모든 캐릭터 숨기기', sw(config.hide?.all, (v) => window.api.setConfig({ hide: { ...(config.hide || {}), all: v } })), '친구 화면에서도 내 캐릭터가 안 보여요')),
     el('div', { class: 'sec' }, el('h3', { text: '💻 컴퓨터' }),
       opt('컴퓨터를 켜면 자동 실행', sw(auto, async (v) => { await window.api.setAutoLaunch(v); }))),

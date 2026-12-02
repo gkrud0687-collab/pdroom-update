@@ -12,7 +12,9 @@ import FORTUNES from './gen/fortunes.json';
 import DECOFIT from '../assets/decofit.json';
 // 🎄 크리스마스 장식: 캐릭터마다 다른 그림 (idle_01 위에 그린 512×512)
 //   DECOFIT[그림] = [dx, dy, s] → 장식을 s배로 키워 (dx, dy)에 놓으면 그 그림의 머리에 맞아요 (scripts/make_decofit.py)
-const SANTA_ON = true;
+// 12월 한정(각자 PC 날짜 기준): 장식·눈·구름. 설정의 '크리스마스 꾸미기'로 끌 수 있어요(config.santa)
+const isDecember = () => new Date().getMonth() === 11;
+const xmasOn = () => isDecember() && config.santa !== false;
 const DECO = {
   monkey: 'deco/santa_hat_monkey.png', otter: 'deco/santa_hat_otter.png',   // 산타모자
   fennec: { front: 'deco/holly_fennec_front.png', side: 'deco/holly_fennec_side.png' },   // 귀 밑 호랑가시나무
@@ -38,6 +40,20 @@ const dndQueue = [];
 let lastThrow = 0, lastAct = 0, lastNote = 0;
 
 // ---------------------------------------------------------------- 캐릭터
+function makeSnow() {
+  const box = el('div', { class: 'snow' });
+  box.hidden = true;
+  for (let i = 0; i < 9; i++) {
+    const f = el('i', { class: 'flake' });
+    f.style.left = (2 + Math.random() * 94).toFixed(0) + '%';
+    f.style.setProperty('--s', [4, 5, 5, 6, 7][Math.floor(Math.random() * 5)] + 'px');
+    f.style.setProperty('--t', (3.2 + Math.random() * 2).toFixed(1) + 's');
+    f.style.setProperty('--dl', '-' + (Math.random() * 5).toFixed(1) + 's');
+    box.append(f);
+  }
+  return box;
+}
+
 class Pet {
   constructor(uid, charId) {
     this.uid = uid; this.setChar(charId);
@@ -46,7 +62,8 @@ class Pet {
     this.anim = 'idle'; this.frame = 0; this.ft = 0; this.until = 0; this.onEnd = null;
     this.targetX = null; this.held = false; this.falling = false;
     this.el = el('div', { class: 'pet hit' }, this.img = el('img', { class: 'spr', draggable: 'false' }),
-      this.hat = el('img', { class: 'santa', draggable: 'false' }));
+      this.hat = el('img', { class: 'santa', draggable: 'false' }), this.snow = makeSnow());
+    this.nextCloud = performance.now() + 20000 + Math.random() * 100000;
     this.tag = el('div', { class: `tag${uid === myUid ? ' me' : ''}` });
     stage.append(this.el, this.tag);
     this.el.addEventListener('mousedown', (e) => onPetDown(e, this));
@@ -144,6 +161,7 @@ class Pet {
     this.tag.style.display = hide || this.rideOn ? 'none' : '';   // 가방에 들어가 있을 땐 이름표를 숨겨요
     if (this.bubble) this.bubble.style.display = hide ? 'none' : '';
     if (hide) return;
+    this.xmas(performance.now());
     const a = this.frames(this.anim);
     const src = `assets/${a.frames[Math.min(this.frame, a.frames.length - 1)]}`;
     if (this.img.dataset.src !== src) { this.img.src = src; this.img.dataset.src = src; }
@@ -158,7 +176,16 @@ class Pet {
     this.tag.style.top = (this.headTop() - 2 - hatUp) + 'px';
     if (this.bubble) { this.bubble.style.left = this.x + 'px'; this.bubble.style.top = this.headTop() - 30 - hatUp + 'px'; }
   }
-  hasDeco() { return SANTA_ON && config.santa !== false && !!DECO[this.charId]; }
+  // ❄️ 눈은 계속, ☁️ 구름은 1~3분에 한 번쯤 9초 동안
+  xmas(now) {
+    const on = xmasOn();
+    if (this.snow.hidden === on) this.snow.hidden = !on;
+    if (!on || now < this.nextCloud) return;
+    this.nextCloud = now + 60000 + Math.random() * 120000;
+    const cl = el('div', { class: 'cloud' });
+    this.el.append(cl); setTimeout(() => cl.remove(), 9200);
+  }
+  hasDeco() { return xmasOn() && !!DECO[this.charId]; }
   // 🎅 장식: 그림마다 미리 재 둔 위치표(DECOFIT)대로 씌워요
   placeHat(frame, flipped) {
     const fit = this.hasDeco() && DECOFIT[frame];
