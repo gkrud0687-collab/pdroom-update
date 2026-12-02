@@ -15,6 +15,7 @@
   /* 캐릭터 */
   .pet { width: var(--d); height: var(--d); z-index: 10; cursor: grab; }
   .pet img.spr { width: 100%; height: 100%; display: block; pointer-events: none; }
+  .pet img.santa { position: absolute; pointer-events: none; }
   .pet.held { cursor: grabbing; }
   .pet.gone { display: none; }
   .tag {
@@ -88,6 +89,9 @@
   @keyframes dockbump { 0% { scale: 1; } 40% { scale: 1.25; } 100% { scale: 1; } }
   .pop.inbox { width: 290px; }
   .pop.inbox .ih { font-weight: 800; font-size: 13.5px; color: #4b3f78; margin-bottom: 8px; }
+  .pop.inbox .ihrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .pop.inbox .ihrow .ih { margin-bottom: 0; }
+  .pop.inbox .iclear { padding: 4px 9px; font-size: 11.5px; flex: none; }
   .pop.inbox .isub { font-size: 11px; color: #8a84a3; margin: -4px 0 8px; }
   .pop.inbox .ilist { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow: auto; }
   .pop.inbox .irow { display: flex; gap: 8px; align-items: center; text-align: left; padding: 7px 8px; }

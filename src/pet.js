@@ -9,6 +9,7 @@ import {
 } from './fb.js';
 import { play, voice, setSound } from './sound.js';
 import FORTUNES from './gen/fortunes.json';
+import HATPOS from '../assets/hatpos.json';   // 그림마다 머리 꼭대기 위치 [가운데 x, 꼭대기 y, 머리 폭] (512 기준)
 
 const stage = document.getElementById('stage');
 const toasts = document.getElementById('toasts');
@@ -35,7 +36,8 @@ class Pet {
     this.y = 0; this.vy = 0; this.dir = Math.random() < 0.5 ? 1 : -1;
     this.anim = 'idle'; this.frame = 0; this.ft = 0; this.until = 0; this.onEnd = null;
     this.targetX = null; this.held = false; this.falling = false;
-    this.el = el('div', { class: 'pet hit' }, this.img = el('img', { class: 'spr', draggable: 'false' }));
+    this.el = el('div', { class: 'pet hit' }, this.img = el('img', { class: 'spr', draggable: 'false' }),
+      this.hat = el('img', { class: 'santa', src: 'assets/props/santa_hat.png', draggable: 'false' }));
     this.tag = el('div', { class: `tag${uid === myUid ? ' me' : ''}` });
     stage.append(this.el, this.tag);
     this.el.addEventListener('mousedown', (e) => onPetDown(e, this));
@@ -141,9 +143,23 @@ class Pet {
     // 업은 옆모습 그림은 오른쪽을 봐요
     this.img.style.transform = (this.carrying ? this.dir < 0 : this.dir * this.facing < 0) ? 'scaleX(-1)' : '';
     this.img.classList.toggle('carrywob', !!this.carrying && this.anim === 'walk');
+    this.placeHat(a.frames[Math.min(this.frame, a.frames.length - 1)], this.img.style.transform !== '');
     this.tag.style.left = this.x + 'px';
-    this.tag.style.top = (this.headTop() - 2) + 'px';
-    if (this.bubble) { this.bubble.style.left = this.x + 'px'; this.bubble.style.top = this.headTop() - 30 + 'px'; }
+    const hatUp = config.santa !== false ? 12 : 0;   // 모자 쓰면 이름표를 조금 올려요
+    this.tag.style.top = (this.headTop() - 2 - hatUp) + 'px';
+    if (this.bubble) { this.bubble.style.left = this.x + 'px'; this.bubble.style.top = this.headTop() - 30 - hatUp + 'px'; }
+  }
+  // 🎅 산타모자: 그림마다 미리 재 둔 머리 꼭대기에 씌워요
+  placeHat(frame, flipped) {
+    const hp = config.santa !== false && HATPOS[frame];
+    this.hat.style.display = hp ? '' : 'none';
+    if (!hp) return;
+    const k = D / 512, hw = Math.max(110, Math.min(150, hp[2] * 0.8));
+    const cx = flipped ? 512 - hp[0] : hp[0];
+    this.hat.style.width = hw * k + 'px';
+    this.hat.style.left = (cx - hw / 2) * k + 'px';
+    this.hat.style.top = (hp[1] + 40 - hw * 200 / 256) * k + 'px';
+    this.hat.style.transform = flipped ? 'scaleX(-1)' : '';
   }
   headTop() { return GROUND - this.y - FOOT + D * 0.26; }       // 머리 위 (말풍선 자리)
   headCenter() { return { x: this.x, y: GROUND - this.y - FOOT + D * 0.48 }; }
@@ -318,7 +334,7 @@ async function sendEvent(targets, data) {
 function handleEvent(ev) {
   if (ev.type === 'throw') animateThrow(ev.from, ev.to, ev.item);
   else if (ev.type === 'act') animateAct(ev.from, ev.kind);
-  else if (ev.type === 'notesent') animateNoteSend(ev.from, ev.to);
+  else if (ev.type === 'notesent') { /* 예전 버전이 보내는 신호: 이제 다른 친구의 쪽지는 안 보여 줘요 */ }
   else if (ev.type === 'prank') animatePrank(ev.from, ev.to, ev.kind);
   else if (ev.type === 'banana') placeBanana(ev.from, ev.to, ev.dx);
   else if (ev.type === 'nametag') setNameTag(ev.from, ev.to, ev.text);
@@ -754,7 +770,7 @@ async function sendNote(to, text, re) {
   const meP = pets.get(myUid);
   if (meP && !meP.hidden) { const tp = pets.get(to); if (tp) meP.dir = tp.x >= meP.x ? meP.facing : -meP.facing; meP.playOnce('send', 1300); }
   play('plane_fly', 0.8);
-  sendEvent(onlineOthers().filter((u) => u !== to), { type: 'notesent', to });
+  // 개별 쪽지는 보낸 사람과 받는 사람만 알아요 (다른 친구 화면엔 비행기가 안 보여요)
   const st = status[to] || {};
   if (!online[to]) toast(`${nameOf(to)}님이 들어오면 도착해요 ✈️`);
   else if (st.dnd) toast(`${nameOf(to)}님은 방해금지 중이라 끝나면 도착해요 🔕`);
@@ -783,16 +799,6 @@ function flyPaperFrom(card, toUid) {
   const tp = pets.get(toUid);
   const b = tp && !tp.hidden ? tp.headCenter() : { x: a.x < W / 2 ? W + 60 : -60, y: a.y - 200 };
   flyPlane(a, b, 1100, null, true);
-}
-// 다른 친구 둘이 쪽지를 주고받는 모습도 보여요
-function animateNoteSend(fromUid, toUid) {
-  const f = pets.get(fromUid), t = pets.get(toUid);
-  if (!f || f.hidden) return;
-  if (t) f.dir = t.x >= f.x ? f.facing : -f.facing;
-  f.playOnce('send', 1300);
-  play('plane_fly', 0.4);
-  const b = t && !t.hidden ? t.headCenter() : { x: f.x < W / 2 ? W + 60 : -60, y: GROUND - 300 };
-  setTimeout(() => flyPlane(f.handPos(), b, 1100, null, true), 350);
 }
 
 // 받은 쪽지
@@ -847,8 +853,16 @@ function openInboxList(kind) {
     row.addEventListener('click', () => { closeMenus(); kind === 'note' ? openNote(n) : showMega(n); });
     return row;
   });
+  // 모아진 것들을 한 번에 지워요 (보관함에는 그대로 남아요)
+  const clearAll = el('button', { class: 'iclear' }, '🗑️ 모두 지우기');
+  clearAll.addEventListener('click', () => {
+    for (const n of unread(kind)) { if (n.el) n.el.remove(); notes.delete(n.id); remove(R(room, 'notes', myUid, n.id)).catch(() => {}); }
+    closeMenus(); play('note_crumple', 0.8); refreshDock();
+    toast(`${kind === 'note' ? '쪽지' : '확성기'}를 모두 지웠어요. 보관함에는 남아 있어요 🗂️`);
+  });
   const pop = el('div', { class: 'pop hit inbox', 'data-kind': 'menu' },
-    el('div', { class: 'ih', text: `${kind === 'note' ? '✈️ 안 읽은 쪽지' : '📢 안 읽은 확성기'} ${list.length}개` }), el('div', { class: 'ilist' }, ...rows));
+    el('div', { class: 'ihrow' }, el('div', { class: 'ih', text: `${kind === 'note' ? '✈️ 안 읽은 쪽지' : '📢 안 읽은 확성기'} ${list.length}개` }), clearAll),
+    el('div', { class: 'ilist' }, ...rows));
   const d = dockPos(kind);
   placePop(pop, d.x + 40, d.y - 8);
 }
