@@ -9,7 +9,8 @@ import {
 } from './fb.js';
 import { play, voice, setSound } from './sound.js';
 import FORTUNES from './gen/fortunes.json';
-import HATPOS from '../assets/hatpos.json';   // 그림마다 머리 꼭대기 위치 [가운데 x, 꼭대기 y, 머리 폭] (512 기준)
+import HATPOS from '../assets/hatpos.json';
+const SANTA_ON = false;   // 사용자가 그린 모자 그림을 받으면 켜요   // 그림마다 머리 꼭대기 위치 [가운데 x, 꼭대기 y, 머리 폭] (512 기준)
 
 const stage = document.getElementById('stage');
 const toasts = document.getElementById('toasts');
@@ -145,13 +146,13 @@ class Pet {
     this.img.classList.toggle('carrywob', !!this.carrying && this.anim === 'walk');
     this.placeHat(a.frames[Math.min(this.frame, a.frames.length - 1)], this.img.style.transform !== '');
     this.tag.style.left = this.x + 'px';
-    const hatUp = config.santa !== false ? 12 : 0;   // 모자 쓰면 이름표를 조금 올려요
+    const hatUp = SANTA_ON && config.santa !== false ? 12 : 0;   // 모자 쓰면 이름표를 조금 올려요
     this.tag.style.top = (this.headTop() - 2 - hatUp) + 'px';
     if (this.bubble) { this.bubble.style.left = this.x + 'px'; this.bubble.style.top = this.headTop() - 30 - hatUp + 'px'; }
   }
   // 🎅 산타모자: 그림마다 미리 재 둔 머리 꼭대기에 씌워요
   placeHat(frame, flipped) {
-    const hp = config.santa !== false && HATPOS[frame];
+    const hp = SANTA_ON && config.santa !== false && HATPOS[frame];
     this.hat.style.display = hp ? '' : 'none';
     if (!hp) return;
     const k = D / 512, hw = Math.max(110, Math.min(150, hp[2] * 0.8));
