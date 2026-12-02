@@ -13,7 +13,11 @@ import DECOFIT from '../assets/decofit.json';
 // 🎄 크리스마스 장식: 캐릭터마다 다른 그림 (idle_01 위에 그린 512×512)
 //   DECOFIT[그림] = [dx, dy, s] → 장식을 s배로 키워 (dx, dy)에 놓으면 그 그림의 머리에 맞아요 (scripts/make_decofit.py)
 const SANTA_ON = true;
-const DECO = { monkey: 'deco/santa_hat_monkey.png', otter: 'deco/santa_hat_otter.png' };
+const DECO = {
+  monkey: 'deco/santa_hat_monkey.png', otter: 'deco/santa_hat_otter.png',   // 산타모자
+  fennec: 'deco/deco_fennec.png', ferret: 'deco/deco_ferret.png',           // 목도리 (사막여우는 금색 방울)
+};
+const HAT_CHARS = new Set(['monkey', 'otter']);   // 모자 쓴 캐릭터만 이름표를 조금 올려요
 
 const stage = document.getElementById('stage');
 const toasts = document.getElementById('toasts');
@@ -149,7 +153,7 @@ class Pet {
     this.img.classList.toggle('carrywob', !!this.carrying && this.anim === 'walk');
     this.placeHat(a.frames[Math.min(this.frame, a.frames.length - 1)], this.img.style.transform !== '');
     this.tag.style.left = this.x + 'px';
-    const hatUp = this.hasDeco() ? 12 : 0;   // 모자 쓰면 이름표를 조금 올려요
+    const hatUp = this.hasDeco() && HAT_CHARS.has(this.charId) ? 12 : 0;   // 모자 쓰면 이름표를 조금 올려요
     this.tag.style.top = (this.headTop() - 2 - hatUp) + 'px';
     if (this.bubble) { this.bubble.style.left = this.x + 'px'; this.bubble.style.top = this.headTop() - 30 - hatUp + 'px'; }
   }

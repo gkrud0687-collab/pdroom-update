@@ -36,5 +36,11 @@ for c in man['characters']:
             s = w / bw
             s = 1.0 if abs(s - 1) < 0.25 else round(s, 3)
             out[f] = [round(cx - bx * s, 1), round(ty - by * s, 1), s]
+# 목도리처럼 목에 두르는 장식은 머리 꼭대기만으로는 안 맞는 그림이 있어서, 눈으로 보고 그림마다 더 옮긴 값([ox, oy] 또는 "hide")
+tune = json.load(open('scripts/decotune.json'))
+for f, t in tune.items():
+    if f not in out: continue
+    if t == 'hide': del out[f]
+    else: out[f] = [round(out[f][0] + t[0], 1), round(out[f][1] + t[1], 1), out[f][2]]
 json.dump(out, open(A + 'decofit.json', 'w'), ensure_ascii=False, indent=0)
 print(len(out), 'frames')
