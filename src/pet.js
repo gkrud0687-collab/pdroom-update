@@ -312,11 +312,13 @@ function openFriendMenu(pet) {
   const pop = el('div', { class: 'pop hit', 'data-kind': 'menu' },
     el('div', { class: 'ph' }, el('img', { src: `assets/${pet.c.face}` }), el('div', {}, m.name || '친구', el('div', { class: 'mood', text: mood }))),
     el('div', { class: 'gl', text: '던지기' }),
-    el('div', { class: 'grid', style: { gridTemplateColumns: 'repeat(4, 64px)' } },
+    el('div', { class: 'grid', style: { gridTemplateColumns: xmasOn() ? 'repeat(5, 52px)' : 'repeat(4, 64px)' } },
       btn('🥫', '깡통', () => { closeMenus(); requestThrow(pet.uid, 'can'); }, { disabled: dnd }),
       btn('💩', '똥', () => { closeMenus(); requestThrow(pet.uid, 'poop'); }, { disabled: dnd }),
       btn('⚡', '번개', () => { closeMenus(); requestThrow(pet.uid, 'bolt'); }, { disabled: dnd }),
       btn('🎈', '물풍선', () => { closeMenus(); requestThrow(pet.uid, 'balloon'); }, { disabled: dnd }),
+      // ⛄ 눈사람: 12월에만 (크리스마스 꾸미기를 끄면 같이 꺼져요)
+      xmasOn() ? btn('⛄', '눈사람', () => { closeMenus(); requestThrow(pet.uid, 'snowman'); }, { disabled: dnd }) : null,
     ),
     el('div', { class: 'gl', text: '장난' }),
     el('div', { class: 'grid', style: { gridTemplateColumns: 'repeat(3, 1fr)' } },
@@ -398,7 +400,7 @@ function animateThrow(fromUid, toUid, item) {
   play('can_throw', 0.8);
   setTimeout(() => {
     const a = from && !from.hidden ? from.handPos() : { x: to.x < W / 2 ? W + 40 : -40, y: GROUND - 300 };
-    const img = el('img', { class: `fly${item === 'poop' || item === 'balloon' ? ' big' : ''}`, src: `assets/props/${{ bolt: 'bolt_fly', poop: 'poop_fly', balloon: 'water_balloon' }[item] || 'can_fly'}.png` });
+    const img = el('img', { class: `fly${item === 'poop' || item === 'balloon' || item === 'snowman' ? ' big' : ''}`, src: `assets/props/${{ bolt: 'bolt_fly', poop: 'poop_fly', balloon: 'water_balloon', snowman: 'snowman_fly' }[item] || 'can_fly'}.png` });
     stage.append(img);
     const dur = item === 'bolt' ? 420 : 700, t0 = performance.now();
     const flipX = (to.x < a.x) ? -1 : 1;
@@ -407,7 +409,7 @@ function animateThrow(fromUid, toUid, item) {
       const b = hitPoint(to, item); // 맞는 그림이 뜨는 자리로 날아가요
       const x = a.x + (b.x - a.x) * t;
       const y = a.y + (b.y - a.y) * t - Math.sin(Math.PI * t) * (item === 'bolt' ? 40 : 140);
-      const rot = item === 'bolt' ? 0 : (item === 'poop' || item === 'balloon') ? Math.sin(t * Math.PI * 4) * 10 : t * 720;
+      const rot = item === 'bolt' ? 0 : (item === 'poop' || item === 'balloon' || item === 'snowman') ? Math.sin(t * Math.PI * 4) * 10 : t * 720;
       img.style.transform = `translate(${x}px, ${y}px) scaleX(${flipX}) rotate(${rot}deg)`;
       if (t < 1) requestAnimationFrame(step);
       else { img.remove(); hit(to, item, fromUid); }
@@ -417,7 +419,7 @@ function animateThrow(fromUid, toUid, item) {
 }
 // 맞는 물건이 머리에 닿는 자리 (캐릭터별 머리 꼭대기 높이, 물건별 보정 px)
 const HEAD_TOP = { monkey: 0.40, ferret: 0.37, otter: 0.46, fennec: 0.36 };
-const ITEM_OFF = { can: -4, bolt: -6, poop: -19 };
+const ITEM_OFF = { can: -4, bolt: -6, poop: -19, snowman: 12 };
 function hitPoint(pet, item) {
   return { x: pet.x, y: GROUND - pet.y - FOOT + D * (HEAD_TOP[pet.charId] ?? 0.4) + (ITEM_OFF[item] ?? -4) };
 }
@@ -425,12 +427,12 @@ function hit(pet, item, fromUid) {
   if (item === 'balloon') { balloonHit(pet, fromUid); return; }
   // 효과는 단순하게: 맞은 그림 한 번 + 소리 하나 + 짧은 맞는 동작
   const c = hitPoint(pet, item); // 머리에 닿게
-  const fx = el('img', { class: 'impact', src: `assets/props/${{ bolt: 'bolt_hit', poop: 'poop_hit' }[item] || 'can_hit'}.png`, style: { left: c.x + 'px', top: c.y + 'px' } });
+  const fx = el('img', { class: 'impact', src: `assets/props/${{ bolt: 'bolt_hit', poop: 'poop_hit', snowman: 'snowman_hit' }[item] || 'can_hit'}.png`, style: { left: c.x + 'px', top: c.y + 'px' } });
   stage.append(fx); setTimeout(() => fx.remove(), 1000);
-  play({ bolt: 'bolt', poop: 'poop' }[item] || 'can_hit', 0.9);
+  play({ bolt: 'bolt', poop: 'poop', snowman: 'drop' }[item] || 'can_hit', 0.9);
   pet.held = false; pet.falling = false; pet.y = 0;
   pet.playOnce({ bolt: 'hitBolt', poop: 'hitPoop' }[item] || 'hitCan', 1500); // 물건(1초)이 사라질 때까지 맞는 동작 유지
-  if (pet.uid === myUid && fromUid !== myUid) toast(`${nameOf(fromUid)}님이 ${{ bolt: '번개를 ⚡', poop: '똥을 💩', balloon: '물풍선을 🎈' }[item] || '빈 깡통을 🥫'} 던졌어요!`, members[fromUid]?.char);
+  if (pet.uid === myUid && fromUid !== myUid) toast(`${nameOf(fromUid)}님이 ${{ bolt: '번개를 ⚡', poop: '똥을 💩', balloon: '물풍선을 🎈', snowman: '눈사람을 ⛄' }[item] || '빈 깡통을 🥫'} 던졌어요!`, members[fromUid]?.char);
 }
 
 // ---------------------------------------------------------------- 확성기 (방의 모든 친구에게)
