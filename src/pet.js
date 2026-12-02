@@ -9,8 +9,11 @@ import {
 } from './fb.js';
 import { play, voice, setSound } from './sound.js';
 import FORTUNES from './gen/fortunes.json';
-import HATPOS from '../assets/hatpos.json';
-const SANTA_ON = false;   // 사용자가 그린 모자 그림을 받으면 켜요   // 그림마다 머리 꼭대기 위치 [가운데 x, 꼭대기 y, 머리 폭] (512 기준)
+import DECOFIT from '../assets/decofit.json';
+// 🎄 크리스마스 장식: 캐릭터마다 다른 그림 (idle_01 위에 그린 512×512)
+//   DECOFIT[그림] = [dx, dy, s] → 장식을 s배로 키워 (dx, dy)에 놓으면 그 그림의 머리에 맞아요 (scripts/make_decofit.py)
+const SANTA_ON = true;
+const DECO = { monkey: 'deco/santa_hat_monkey.png', otter: 'deco/santa_hat_otter.png' };
 
 const stage = document.getElementById('stage');
 const toasts = document.getElementById('toasts');
@@ -38,7 +41,7 @@ class Pet {
     this.anim = 'idle'; this.frame = 0; this.ft = 0; this.until = 0; this.onEnd = null;
     this.targetX = null; this.held = false; this.falling = false;
     this.el = el('div', { class: 'pet hit' }, this.img = el('img', { class: 'spr', draggable: 'false' }),
-      this.hat = el('img', { class: 'santa', src: 'assets/props/santa_hat.png', draggable: 'false' }));
+      this.hat = el('img', { class: 'santa', draggable: 'false' }));
     this.tag = el('div', { class: `tag${uid === myUid ? ' me' : ''}` });
     stage.append(this.el, this.tag);
     this.el.addEventListener('mousedown', (e) => onPetDown(e, this));
@@ -146,20 +149,22 @@ class Pet {
     this.img.classList.toggle('carrywob', !!this.carrying && this.anim === 'walk');
     this.placeHat(a.frames[Math.min(this.frame, a.frames.length - 1)], this.img.style.transform !== '');
     this.tag.style.left = this.x + 'px';
-    const hatUp = SANTA_ON && config.santa !== false ? 12 : 0;   // 모자 쓰면 이름표를 조금 올려요
+    const hatUp = this.hasDeco() ? 12 : 0;   // 모자 쓰면 이름표를 조금 올려요
     this.tag.style.top = (this.headTop() - 2 - hatUp) + 'px';
     if (this.bubble) { this.bubble.style.left = this.x + 'px'; this.bubble.style.top = this.headTop() - 30 - hatUp + 'px'; }
   }
-  // 🎅 산타모자: 그림마다 미리 재 둔 머리 꼭대기에 씌워요
+  hasDeco() { return SANTA_ON && config.santa !== false && !!DECO[this.charId]; }
+  // 🎅 장식: 그림마다 미리 재 둔 위치표(DECOFIT)대로 씌워요
   placeHat(frame, flipped) {
-    const hp = SANTA_ON && config.santa !== false && HATPOS[frame];
-    this.hat.style.display = hp ? '' : 'none';
-    if (!hp) return;
-    const k = D / 512, hw = Math.max(110, Math.min(150, hp[2] * 0.8));
-    const cx = flipped ? 512 - hp[0] : hp[0];
-    this.hat.style.width = hw * k + 'px';
-    this.hat.style.left = (cx - hw / 2) * k + 'px';
-    this.hat.style.top = (hp[1] + 40 - hw * 200 / 256) * k + 'px';
+    const fit = this.hasDeco() && DECOFIT[frame];
+    this.hat.style.display = fit ? '' : 'none';
+    if (!fit) return;
+    const src = `assets/${DECO[this.charId]}`;
+    if (this.hat.dataset.src !== src) { this.hat.src = src; this.hat.dataset.src = src; }
+    const k = D / 512, [dx, dy, s] = fit, w = 512 * s;
+    this.hat.style.width = w * k + 'px';
+    this.hat.style.left = (flipped ? 512 - dx - w : dx) * k + 'px';
+    this.hat.style.top = dy * k + 'px';
     this.hat.style.transform = flipped ? 'scaleX(-1)' : '';
   }
   headTop() { return GROUND - this.y - FOOT + D * 0.26; }       // 머리 위 (말풍선 자리)

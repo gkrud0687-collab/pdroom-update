@@ -38,6 +38,7 @@
       "assets/manifest.json",
       "assets/characters/**",
       "assets/props/**",
+      "assets/deco/**",
       "assets/sounds/**",
       "package.json",
       "!**/*.map",
