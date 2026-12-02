@@ -36,11 +36,24 @@ for c in man['characters']:
             s = w / bw
             s = 1.0 if abs(s - 1) < 0.25 else round(s, 3)
             out[f] = [round(cx - bx * s, 1), round(ty - by * s, 1), s]
-# 목도리처럼 목에 두르는 장식은 머리 꼭대기만으로는 안 맞는 그림이 있어서, 눈으로 보고 그림마다 더 옮긴 값([ox, oy] 또는 "hide")
+# 옆모습용 장식이 따로 있는 캐릭터: 서 있는(idle) 그림만 정면용, 나머지는 walk_01 위에 그린 옆모습용을 써요
+#   → 4번째 값 'side'. 옆모습용 위치는 walk_01 기준으로 다시 계산해요.
+SIDE = {'fennec'}
+for c in man['characters']:
+    if c['id'] not in SIDE: continue
+    wk = f"characters/{c['id']}/{c['id']}_walk_01.png"
+    wdx, wdy, ws = out[wk]
+    for anim_name, anim in c['anims'].items():
+        if anim_name == 'idle': continue
+        for f in anim['frames']:
+            if f not in out: continue
+            dx, dy, s = out[f]; k = s / ws
+            out[f] = [round(dx - wdx * k, 1), round(dy - wdy * k, 1), round(k, 3), 'side']
+# 그림마다 눈으로 보고 더 옮긴 값([ox, oy] 또는 "hide") 머리 꼭대기만으로는 안 맞는 그림이 있어서, 눈으로 보고 그림마다 더 옮긴 값([ox, oy] 또는 "hide")
 tune = json.load(open('scripts/decotune.json'))
 for f, t in tune.items():
     if f not in out: continue
     if t == 'hide': del out[f]
-    else: out[f] = [round(out[f][0] + t[0], 1), round(out[f][1] + t[1], 1), out[f][2]]
+    else: out[f] = [round(out[f][0] + t[0], 1), round(out[f][1] + t[1], 1)] + out[f][2:]
 json.dump(out, open(A + 'decofit.json', 'w'), ensure_ascii=False, indent=0)
 print(len(out), 'frames')

@@ -259,6 +259,26 @@
 26.0,
 1.0
 ],
+"characters/ferret/ferret_rest_01.png": [
+-119.5,
+27.2,
+1.389
+],
+"characters/ferret/ferret_rest_02.png": [
+-100.2,
+44.2,
+1.309
+],
+"characters/ferret/ferret_held_01.png": [
+-2.0,
+14.0,
+1.0
+],
+"characters/ferret/ferret_held_02.png": [
+-16.0,
+10.0,
+1.0
+],
 "characters/ferret/ferret_hit_can_01.png": [
 -20.0,
 29.0,
@@ -287,6 +307,56 @@
 "characters/ferret/ferret_hit_bolt_03.png": [
 -27.0,
 51.0,
+1.0
+],
+"characters/ferret/ferret_throw_01.png": [
+10.0,
+27.0,
+1.0
+],
+"characters/ferret/ferret_throw_02.png": [
+36.0,
+37.0,
+1.0
+],
+"characters/ferret/ferret_throw_03.png": [
+18.0,
+28.0,
+1.0
+],
+"characters/ferret/ferret_send_01.png": [
+6.0,
+28.0,
+1.0
+],
+"characters/ferret/ferret_send_02.png": [
+-17.0,
+26.0,
+1.0
+],
+"characters/ferret/ferret_send_03.png": [
+-38.0,
+25.0,
+1.0
+],
+"characters/ferret/ferret_read_01.png": [
+-4.0,
+38.0,
+1.0
+],
+"characters/ferret/ferret_read_02.png": [
+-20.0,
+37.0,
+1.0
+],
+"characters/ferret/ferret_read_03.png": [
+-24.0,
+38.0,
+1.0
+],
+"characters/ferret/ferret_read_04.png": [
+-26.0,
+37.0,
 1.0
 ],
 "characters/ferret/ferret_poop_01.png": [
@@ -560,123 +630,231 @@
 1.0
 ],
 "characters/fennec/fennec_walk_01.png": [
-21.4,
-10.4,
-1.0
+0.0,
+0.0,
+1.0,
+"side"
 ],
 "characters/fennec/fennec_walk_02.png": [
-19.4,
-8.4,
-1.0
+-2.0,
+-2.0,
+1.0,
+"side"
 ],
 "characters/fennec/fennec_walk_03.png": [
-18.4,
-4.4,
-1.0
+-3.0,
+-6.0,
+1.0,
+"side"
 ],
 "characters/fennec/fennec_walk_04.png": [
-16.4,
-5.4,
-1.0
+-5.0,
+-5.0,
+1.0,
+"side"
 ],
 "characters/fennec/fennec_walk_05.png": [
-19.4,
-5.4,
-1.0
+-2.0,
+-5.0,
+1.0,
+"side"
 ],
 "characters/fennec/fennec_walk_06.png": [
-27.4,
-6.4,
-1.0
+6.0,
+-4.0,
+1.0,
+"side"
 ],
 "characters/fennec/fennec_sit_01.png": [
-20.0,
-7.4,
-1.0
+2.0,
+6.0,
+1.0,
+"side"
 ],
 "characters/fennec/fennec_sit_02.png": [
-5.0,
-3.4,
-1.0
+-13.0,
+2.0,
+1.0,
+"side"
+],
+"characters/fennec/fennec_rest_01.png": [
+12.0,
+39.0,
+1.0,
+"side"
+],
+"characters/fennec/fennec_rest_02.png": [
+14.0,
+57.0,
+1.0,
+"side"
+],
+"characters/fennec/fennec_held_01.png": [
+4.0,
+-7.0,
+1.0,
+"side"
+],
+"characters/fennec/fennec_held_02.png": [
+4.0,
+-13.0,
+1.0,
+"side"
 ],
 "characters/fennec/fennec_hit_can_01.png": [
-13.1,
-12.5,
-1.0
+-6.0,
+10.0,
+1.0,
+"side"
 ],
 "characters/fennec/fennec_hit_can_02.png": [
-19.1,
-12.5,
-1.0
+0.0,
+10.0,
+1.0,
+"side"
 ],
 "characters/fennec/fennec_hit_can_03.png": [
-17.1,
-13.5,
-1.0
+-2.0,
+11.0,
+1.0,
+"side"
 ],
 "characters/fennec/fennec_hit_bolt_01.png": [
-12.5,
-15.5,
-1.0
+-10.0,
+13.0,
+1.0,
+"side"
 ],
 "characters/fennec/fennec_hit_bolt_02.png": [
-13.5,
-24.5,
-1.0
+-9.0,
+22.0,
+1.0,
+"side"
 ],
 "characters/fennec/fennec_hit_bolt_03.png": [
-69.2,
-97.5,
-0.733
+68.7,
+80.8,
+0.733,
+"side"
+],
+"characters/fennec/fennec_throw_01.png": [
+-26.0,
+6.0,
+1.0,
+"side"
+],
+"characters/fennec/fennec_throw_02.png": [
+11.0,
+7.0,
+1.0,
+"side"
+],
+"characters/fennec/fennec_throw_03.png": [
+-10.0,
+6.0,
+1.0,
+"side"
+],
+"characters/fennec/fennec_send_01.png": [
+-10.0,
+13.0,
+1.0,
+"side"
+],
+"characters/fennec/fennec_send_02.png": [
+-32.0,
+-6.0,
+1.0,
+"side"
+],
+"characters/fennec/fennec_send_03.png": [
+-57.0,
+-5.0,
+1.0,
+"side"
+],
+"characters/fennec/fennec_read_01.png": [
+66.6,
+96.5,
+0.713,
+"side"
+],
+"characters/fennec/fennec_read_02.png": [
+64.7,
+90.8,
+0.729,
+"side"
+],
+"characters/fennec/fennec_read_03.png": [
+54.7,
+90.8,
+0.729,
+"side"
+],
+"characters/fennec/fennec_read_04.png": [
+48.7,
+78.9,
+0.741,
+"side"
 ],
 "characters/fennec/fennec_poop_01.png": [
-57.4,
-85.1,
-0.725
+64.7,
+59.7,
+0.725,
+"side"
 ],
 "characters/fennec/fennec_poop_02.png": [
-81.3,
-104.9,
-0.713
+80.6,
+104.5,
+0.713,
+"side"
 ],
 "characters/fennec/fennec_poop_03.png": [
--2.7,
-12.2,
-1.0
+-14.0,
+22.0,
+1.0,
+"side"
 ],
 "characters/fennec/fennec_poop_04.png": [
--4.5,
--0.8,
-1.0
+-18.0,
+9.0,
+1.0,
+"side"
 ],
 "characters/fennec/fennec_full_01.png": [
-47.1,
-88.5,
-0.733
+38.7,
+71.8,
+0.733,
+"side"
 ],
 "characters/fennec/fennec_full_02.png": [
-2.1,
--13.1,
-1.0
+-17.0,
+-10.0,
+1.0,
+"side"
 ],
 "characters/fennec/fennec_full_03.png": [
--5.1,
--5.1,
-1.0
+-22.0,
+-2.0,
+1.0,
+"side"
 ],
 "characters/fennec/fennec_sigh_01.png": [
-94.0,
-88.4,
-0.709
+96.6,
+72.6,
+0.709,
+"side"
 ],
 "characters/fennec/fennec_sigh_02.png": [
-77.9,
-83.7,
-0.729
+80.7,
+63.8,
+0.729,
+"side"
 ],
 "characters/fennec/fennec_sigh_03.png": [
-85.2,
-99.7,
-0.673
+68.4,
+85.1,
+0.673,
+"side"
 ]
 }

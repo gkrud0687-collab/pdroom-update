@@ -15,7 +15,8 @@ import DECOFIT from '../assets/decofit.json';
 const SANTA_ON = true;
 const DECO = {
   monkey: 'deco/santa_hat_monkey.png', otter: 'deco/santa_hat_otter.png',   // 산타모자
-  fennec: 'deco/deco_fennec.png', ferret: 'deco/deco_ferret.png',           // 목도리 (사막여우는 금색 방울)
+  fennec: { front: 'deco/holly_fennec_front.png', side: 'deco/holly_fennec_side.png' },   // 귀 밑 호랑가시나무
+  // ferret: 꼬리 리본 그림 받으면 추가
 };
 const HAT_CHARS = new Set(['monkey', 'otter']);   // 모자 쓴 캐릭터만 이름표를 조금 올려요
 
@@ -163,7 +164,8 @@ class Pet {
     const fit = this.hasDeco() && DECOFIT[frame];
     this.hat.style.display = fit ? '' : 'none';
     if (!fit) return;
-    const src = `assets/${DECO[this.charId]}`;
+    const d = DECO[this.charId];
+    const src = `assets/${typeof d === 'string' ? d : d[fit[3] || 'front']}`;
     if (this.hat.dataset.src !== src) { this.hat.src = src; this.hat.dataset.src = src; }
     const k = D / 512, [dx, dy, s] = fit, w = 512 * s;
     this.hat.style.width = w * k + 'px';
