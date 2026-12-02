@@ -259,16 +259,6 @@
 26.0,
 1.0
 ],
-"characters/ferret/ferret_held_01.png": [
--2.0,
-14.0,
-1.0
-],
-"characters/ferret/ferret_held_02.png": [
--16.0,
-10.0,
-1.0
-],
 "characters/ferret/ferret_hit_can_01.png": [
 -20.0,
 29.0,
@@ -297,56 +287,6 @@
 "characters/ferret/ferret_hit_bolt_03.png": [
 -27.0,
 51.0,
-1.0
-],
-"characters/ferret/ferret_throw_01.png": [
-10.0,
-27.0,
-1.0
-],
-"characters/ferret/ferret_throw_02.png": [
-36.0,
-37.0,
-1.0
-],
-"characters/ferret/ferret_throw_03.png": [
-18.0,
-28.0,
-1.0
-],
-"characters/ferret/ferret_send_01.png": [
-6.0,
-28.0,
-1.0
-],
-"characters/ferret/ferret_send_02.png": [
--17.0,
-26.0,
-1.0
-],
-"characters/ferret/ferret_send_03.png": [
--38.0,
-25.0,
-1.0
-],
-"characters/ferret/ferret_read_01.png": [
--4.0,
-38.0,
-1.0
-],
-"characters/ferret/ferret_read_02.png": [
--20.0,
-37.0,
-1.0
-],
-"characters/ferret/ferret_read_03.png": [
--24.0,
-38.0,
-1.0
-],
-"characters/ferret/ferret_read_04.png": [
--26.0,
-37.0,
 1.0
 ],
 "characters/ferret/ferret_poop_01.png": [
@@ -659,16 +599,6 @@
 3.4,
 1.0
 ],
-"characters/fennec/fennec_held_01.png": [
-32.1,
--4.5,
-1.0
-],
-"characters/fennec/fennec_held_02.png": [
-18.6,
--10.5,
-1.0
-],
 "characters/fennec/fennec_hit_can_01.png": [
 13.1,
 12.5,
@@ -698,56 +628,6 @@
 69.2,
 97.5,
 0.733
-],
-"characters/fennec/fennec_throw_01.png": [
--3.5,
-8.5,
-1.0
-],
-"characters/fennec/fennec_throw_02.png": [
-33.5,
-9.5,
-1.0
-],
-"characters/fennec/fennec_throw_03.png": [
-12.5,
-8.5,
-1.0
-],
-"characters/fennec/fennec_send_01.png": [
-12.5,
-18.9,
-1.0
-],
-"characters/fennec/fennec_send_02.png": [
--9.5,
--0.1,
-1.0
-],
-"characters/fennec/fennec_send_03.png": [
--45.7,
-14.3,
-1.0
-],
-"characters/fennec/fennec_read_01.png": [
-71.8,
-105.8,
-0.713
-],
-"characters/fennec/fennec_read_02.png": [
-69.7,
-100.6,
-0.729
-],
-"characters/fennec/fennec_read_03.png": [
-59.7,
-100.6,
-0.729
-],
-"characters/fennec/fennec_read_04.png": [
-53.6,
-89.1,
-0.741
 ],
 "characters/fennec/fennec_poop_01.png": [
 57.4,

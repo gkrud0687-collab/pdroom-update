@@ -35,14 +35,8 @@
 ],
 "characters/fennec/fennec_rest_01.png": "hide",
 "characters/fennec/fennec_rest_02.png": "hide",
-"characters/fennec/fennec_held_01.png": [
-38.1,
--32.5
-],
-"characters/fennec/fennec_held_02.png": [
-24.6,
--32.5
-],
+"characters/fennec/fennec_held_01.png": "hide",
+"characters/fennec/fennec_held_02.png": "hide",
 "characters/fennec/fennec_hit_can_01.png": [
 29.1,
 -32.5
@@ -67,46 +61,16 @@
 7.8,
 -9.0
 ],
-"characters/fennec/fennec_throw_01.png": [
-32.5,
--32.5
-],
-"characters/fennec/fennec_throw_02.png": [
-32.5,
--32.5
-],
-"characters/fennec/fennec_throw_03.png": [
-32.5,
--32.5
-],
-"characters/fennec/fennec_send_01.png": [
-32.5,
--29.1
-],
-"characters/fennec/fennec_send_02.png": [
-32.5,
--29.1
-],
-"characters/fennec/fennec_send_03.png": [
-21.3,
--15.7
-],
-"characters/fennec/fennec_read_01.png": [
-12.3,
--15.7
-],
-"characters/fennec/fennec_read_02.png": [
-12.3,
--15.7
-],
-"characters/fennec/fennec_read_03.png": [
-12.3,
--15.7
-],
-"characters/fennec/fennec_read_04.png": [
-12.3,
--15.7
-],
+"characters/fennec/fennec_throw_01.png": "hide",
+"characters/fennec/fennec_throw_02.png": "hide",
+"characters/fennec/fennec_throw_03.png": "hide",
+"characters/fennec/fennec_send_01.png": "hide",
+"characters/fennec/fennec_send_02.png": "hide",
+"characters/fennec/fennec_send_03.png": "hide",
+"characters/fennec/fennec_read_01.png": "hide",
+"characters/fennec/fennec_read_02.png": "hide",
+"characters/fennec/fennec_read_03.png": "hide",
+"characters/fennec/fennec_read_04.png": "hide",
 "characters/fennec/fennec_poop_02.png": [
 7.8,
 -24.6
@@ -142,5 +106,17 @@
 "characters/fennec/fennec_sigh_03.png": [
 23.5,
 -9.0
-]
+],
+"characters/ferret/ferret_held_01.png": "hide",
+"characters/ferret/ferret_held_02.png": "hide",
+"characters/ferret/ferret_throw_01.png": "hide",
+"characters/ferret/ferret_throw_02.png": "hide",
+"characters/ferret/ferret_throw_03.png": "hide",
+"characters/ferret/ferret_send_01.png": "hide",
+"characters/ferret/ferret_send_02.png": "hide",
+"characters/ferret/ferret_send_03.png": "hide",
+"characters/ferret/ferret_read_01.png": "hide",
+"characters/ferret/ferret_read_02.png": "hide",
+"characters/ferret/ferret_read_03.png": "hide",
+"characters/ferret/ferret_read_04.png": "hide"
 }
