@@ -285,6 +285,7 @@ function openMyMenu(pet) {
       btn('💬', '기분', () => { closeMenus(); openMoodEditor(pet); }),
       btn('🥠', '포춘쿠키', () => { closeMenus(); openFortune(); }),
       btn('📢', '확성기', () => { closeMenus(); openMegaphone(); }),
+      btn('🎨', '그림 맞추기', () => openQuizCompose()),
       btn('💩', '똥싸기', () => { closeMenus(); doAct('poop'); }),
       btn('🍚', '배부름', () => { closeMenus(); doAct('full'); }),
       btn('🍃', '인생무상', () => { closeMenus(); doAct('sigh'); }),
@@ -292,7 +293,7 @@ function openMyMenu(pet) {
       btn('⚙️', '설정', () => { closeMenus(); window.api.openSettings(); }),
     ),
     el('div', { class: 'grid one' },
-      btn('🗂️', `보관함 (${(config.archive || []).length})`, () => openArchive())),
+      (() => { const b = btn('🗂️', `보관함 (${(config.archive || []).length})`, () => openArchive()); const n = newInBox(); if (n) b.append(el('span', { class: 'badge', text: String(n) })); return b; })()),
     el('div', { class: 'grid one', style: { marginTop: '6px' } },
       btn(config.freeze ? '🏃' : '🧊', config.freeze ? '다시 움직이기' : '그대로 멈춰라', () => {
         closeMenus(); const v = !config.freeze; window.api.setConfig({ freeze: v });
@@ -434,11 +435,11 @@ function hit(pet, item, fromUid) {
 
 // ---------------------------------------------------------------- 확성기 (방의 모든 친구에게)
 // 화면 가운데에 압정 꽂힌 종이 한 장 + 아래 알약 모양 바. 창틀 없이 종이만 보여요.
-function megaSheet(body, bar) {
+function megaSheet(body, bar, mid = null) {
   const sheet = el('div', { class: 'msheet hit' }, ...body);
   const wrap = el('div', { class: 'mwrap boom' },
     el('img', { class: 'mpin', src: 'assets/props/mega_pin.png', draggable: 'false' }),
-    el('span', { class: 'mspk' }), sheet, el('div', { class: 'mbar hit' }, ...bar));
+    el('span', { class: 'mspk' }), sheet, mid, el('div', { class: 'mbar hit' }, ...bar));
   stage.append(wrap); recenter(wrap); openPops.push(wrap);
   return { wrap, sheet };
 }
@@ -854,7 +855,8 @@ function landingSpot() {
 }
 // ---------------------------------------------------------------- 안 읽은 쪽지·확성기 아이콘 (종류별 1개 + 숫자)
 const dock = { note: null, mega: null };
-function dockPos(kind) { return { x: W - (kind === 'note' ? 70 : 160), y: GROUND - 92 }; }
+const DOCK_X = { note: 70, mega: 160, quiz: 250, box: 340 };
+function dockPos(kind) { return { x: W - DOCK_X[kind], y: GROUND - 92 }; }
 function unread(kind) {
   return [...notes.values()].filter((n) => n.arrived && !n.opened && (kind === 'mega' ? !!n.data.mega : !n.data.mega))
     .sort((a, b) => (b.data.ts || 0) - (a.data.ts || 0));
@@ -925,19 +927,21 @@ function openArchive() {
     const c = charById(a.char);
     const t = new Date(a.ts).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     const row = el('button', { class: 'irow' }, el('img', { src: `assets/${c.face}` }),
-      el('div', { class: 'it' }, el('div', { class: 'in' }, el('b', { text: `${a.kind === 'mega' ? '📢' : '✈️'} ${a.name}` }), el('span', { text: t })),
-        el('div', { class: 'ip', text: a.text.replace(/\s+/g, ' ').slice(0, 40) })));
+      el('div', { class: 'it' }, el('div', { class: 'in' }, el('b', { text: `${a.kind === 'mega' ? '📢' : a.kind === 'quiz' ? '🎨' : '✈️'} ${a.kind === 'quiz' && a.mine ? '내 문제' : a.name}` }), a.isNew ? el('i', { class: 'new', text: '새' }) : null, el('span', { text: t })),
+        el('div', { class: 'ip', text: a.kind === 'quiz' ? `그림 문제 · 정답 ${a.answer}` : a.text.replace(/\s+/g, ' ').slice(0, 40) })));
+    if (a.kind === 'quiz') row.append(el('img', { class: 'qth', src: a.img }));
     row.addEventListener('click', () => { closeMenus(); openArchived(a); });
     return row;
   });
   const me = pets.get(myUid);
   const pop = el('div', { class: 'pop hit inbox', 'data-kind': 'menu' },
     el('div', { class: 'ih', text: `🗂️ 보관함 ${list.length}/${ARCHIVE_MAX}` }),
-    el('div', { class: 'isub', text: '받은 쪽지·확성기만 모여요. 20개가 넘으면 오래된 것부터 지워져요.' }),
+    el('div', { class: 'isub', text: '받은 쪽지·확성기·끝난 그림 문제가 모여요. 20개가 넘으면 오래된 것부터 지워져요.' }),
     list.length ? el('div', { class: 'ilist' }, ...rows) : el('div', { class: 'ip', text: '아직 받은 게 없어요.' }));
   placePop(pop, me ? me.x : W / 2, me ? me.headTop() - 56 : GROUND - 100);
 }
 function openArchived(a) {
+  if (a.kind === 'quiz') { openArchivedQuiz(a); return; }
   play('note_open', 0.7);
   const c = charById(a.char);
   const t = new Date(a.ts).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -1060,6 +1064,390 @@ function releaseDndQueue() {
     const { id, data } = dndQueue.shift();
     setTimeout(() => noteArrived(id, data, true), (i++) * 1300);
   }
+}
+
+// ---------------------------------------------------------------- 🎨 그림 맞추기 (캐치마인드)
+// 한 번에 1문제, 5분. 처음 맞힌 1명. 끝난 문제는 모두의 🗂️ 보관함에 들어가요(꺼져 있던 친구는 켤 때).
+//   rooms/{room}/quiz/current            지금 문제 1개 (runTransaction으로만 바꿔요)
+//   rooms/{room}/quiz/guesses/{qid}/{키}  적은 답
+//   rooms/{room}/quiz/hints/{qid}/{uid}   내가 본 힌트 수 0~2
+//   rooms/{room}/quizbox/{uid}/{qid}      끝난 문제 보관용 사본 (받으면 이 PC 보관함으로 옮기고 지워요)
+const QUIZ_MS = 5 * 60 * 1000, GUESS_GAP = 1000, QUIZ_CLOSE_AFTER = 5000, QUIZ_POP_MS = 20000;
+const Q_ANSWER_MAX = 12, Q_HINT_MAX = 30, Q_GUESS_MAX = 20;
+const serverNow = () => Date.now() + serverOffset;
+// 받침에 맞춰 '이/가' 붙이기 (한글이 아니면 '이(가)')
+const iga = (name) => { const c = String(name).charCodeAt(String(name).length - 1) - 0xAC00; return name + (c >= 0 && c < 11172 ? (c % 28 ? '이' : '가') : '이(가)'); };
+const qnorm = (s) => String(s || '').normalize('NFC').replace(/\s+/g, '').toLowerCase();
+let quiz = null;                 // quiz/current 값
+let quizGuesses = [];            // 지금 문제의 답 목록 [{id, uid, name, char, text, ok, ts}]
+let quizGuessOff = null, quizGuessFor = '';
+let quizHintsUsed = 0, quizHintOff = null;
+let quizView = null;             // 열려 있는 그림 맞추기 종이 { wrap, qid, mode, refresh, end }
+let quizPopCard = null, quizPopTimer = 0, quizDock = null;
+const quizPopped = new Set();    // 팝업을 이미 띄운 문제
+const quizResultSeen = new Set(); // 결과를 화면에서 직접 본 문제 (보관함 '새 문제' 표시 안 함)
+let lastGuess = 0, quizEnding = '';
+const quizOpen = (q = quiz) => !!q && q.status === 'open' && serverNow() < q.endsAt;
+const leftText = (q) => { const s = Math.max(0, Math.ceil((q.endsAt - serverNow()) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function closeQuizView() {
+  if (!quizView) return;
+  const v = quizView; quizView = null;
+  clearInterval(v.timer); v.wrap.remove(); openPops = openPops.filter((p) => p !== v.wrap);
+}
+function quizSheet(body, mid, bar) {
+  const { wrap, sheet } = megaSheet(body, bar, mid);
+  wrap.classList.add('quiz'); wrap.dataset.kind = 'quiz';
+  recenter(wrap);
+  return { wrap, sheet };
+}
+function endedLine(q) {
+  if (q.ended === 'win' && q.winner) return `🎉 ${q.winner.uid === myUid ? '내가' : iga(q.winner.name || '친구')} 맞혔어요!`;
+  if (q.ended === 'stop') return '🛑 문제 낸 친구가 끝냈어요';
+  return '⏰ 시간이 끝났어요';
+}
+function guessChips(list, showAll) {
+  const box = el('div', { class: 'qlog' });
+  const shown = showAll ? list : list.filter((g) => !g.ok);
+  for (const g of shown.slice(-30)) box.append(el('span', { class: g.ok ? 'ok' : '', text: `${g.name || '친구'} ${g.ok ? '⭕' : '✕'} ${g.text}` }));
+  if (!shown.length) box.append(el('em', { text: showAll ? '아무도 답을 적지 않았어요' : '아직 적은 답이 없어요' }));
+  return box;
+}
+
+// ✏️ 문제 내기
+function openQuizCompose() {
+  closeMenus();
+  if (quizView) { recenter(quizView.wrap); return; }          // 그리는 중이면 닫지 않고 그대로 둬요
+  if (quizOpen()) { quiz.from === myUid ? openQuizMine() : openQuizGuess(); return; }
+  const others = Object.keys(members).filter((u) => u !== myUid);
+  if (!others.length) { toast('아직 방에 친구가 없어요.'); return; }
+  play('window_open', 0.4);
+  const cv = el('canvas', { class: 'qcanvas', width: 360, height: 220 });
+  const g = cv.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 360, 220);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  let color = '#222222', bold = false, eraser = false, drawn = false, last = null;
+  const COLORS = ['#222222', '#dd3333', '#2a7de1', '#2e9e4f', '#f0a020'];
+  const dots = COLORS.map((c, i) => el('i', { class: i ? '' : 'on', style: { background: c }, title: '색 바꾸기' }));
+  const boldB = el('b', { text: '굵게' }), eraseB = el('b', { text: '지우개' }), clearB = el('b', { text: '다 지우기' });
+  const tools = el('div', { class: 'qtools' }, ...dots, boldB, eraseB, clearB);
+  dots.forEach((d, i) => d.addEventListener('click', () => { color = COLORS[i]; eraser = false; eraseB.classList.remove('on'); dots.forEach((x) => x.classList.toggle('on', x === d)); }));
+  boldB.addEventListener('click', () => { bold = !bold; boldB.classList.toggle('on', bold); });
+  eraseB.addEventListener('click', () => { eraser = !eraser; eraseB.classList.toggle('on', eraser); });
+  clearB.addEventListener('click', () => { g.fillStyle = '#fff'; g.fillRect(0, 0, 360, 220); drawn = false; });
+  const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * 360 / r.width, y: (e.clientY - r.top) * 220 / r.height }; };
+  const seg = (a, b) => {   // 새 한 조각만 그려요
+    g.strokeStyle = eraser ? '#fff' : color; g.lineWidth = eraser ? 20 : bold ? 10 : 4;
+    g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x + 0.01, b.y); g.stroke();
+  };
+  cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); last = pos(e); seg(last, last); if (!eraser) drawn = true; });
+  cv.addEventListener('pointermove', (e) => { if (!last) return; const p = pos(e); seg(last, p); last = p; });
+  const up = () => { last = null; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+
+  const ans = el('input', { maxlength: Q_ANSWER_MAX, placeholder: `정답 (${Q_ANSWER_MAX}자까지)` });
+  const h1 = el('input', { maxlength: Q_HINT_MAX, placeholder: '힌트 1 (없어도 돼요)' });
+  const h2 = el('input', { maxlength: Q_HINT_MAX, placeholder: '힌트 2 (없어도 돼요)' });
+  const mid = el('div', { class: 'qbox hit' }, el('div', { class: 'qin' }, ans), el('div', { class: 'qin' }, h1, h2));
+  const cancel = el('button', {}, '취소');
+  const send = el('button', { class: 'primary' }, '문제 내기');
+  const lbl = el('span', { class: 'mlbl', text: '🎨 그림 문제 · 5분' });
+  const { wrap } = quizSheet([cv, tools], mid, [lbl, cancel, send]);
+  quizView = { wrap, qid: '', mode: 'compose', timer: 0 };
+  cancel.onclick = () => { play('window_close', 0.4); closeQuizView(); };
+  send.onclick = async () => {
+    const answer = ans.value.trim().slice(0, Q_ANSWER_MAX);
+    if (!drawn) { toast('먼저 그림을 그려 주세요 🎨'); return; }
+    if (!answer) { ans.focus(); toast('정답을 적어 주세요'); return; }
+    send.disabled = true; lbl.textContent = '보내는 중…';
+    const ok = await postQuiz(cv.toDataURL('image/jpeg', 0.7), answer, h1.value.trim().slice(0, Q_HINT_MAX), h2.value.trim().slice(0, Q_HINT_MAX));
+    if (!ok) { send.disabled = false; lbl.textContent = '🎨 그림 문제 · 5분'; return; }
+    lbl.textContent = '문제를 냈어요 ✓'; lbl.classList.add('sent'); cancel.remove(); send.remove();
+    const me = pets.get(myUid);
+    if (me && !me.hidden) { me.playOnce('send', 1300); me.say('🎨 그림 문제를 냈어요!', 2600); }
+    setTimeout(() => { if (quizView && quizView.wrap === wrap) { wrap.classList.add('fadeaway'); setTimeout(closeQuizView, 400); } }, 1200);
+  };
+  window.api.focusPet(); setTimeout(() => ans.focus(), 60);
+}
+async function postQuiz(img, answer, hint1, hint2) {
+  if (quiz && quiz.status === 'open' && !quizOpen()) await finishQuiz(quiz, 'time');   // 시간 지난 문제는 먼저 정리
+  const prev = quiz && quiz.id;
+  const me = members[myUid] || {};
+  const id = push(R(room, 'quiz', 'guesses')).key;
+  const startedAt = serverNow();
+  try {
+    const r = await runTransaction(R(room, 'quiz', 'current'), (cur) => {
+      if (cur && cur.status === 'open' && cur.endsAt > serverNow()) return;   // 진행 중인 문제가 있으면 못 내요
+      return { id, from: myUid, name: me.name || '', char: me.char || '', img, answer, hint1, hint2, startedAt, endsAt: startedAt + QUIZ_MS, status: 'open' };
+    });
+    if (!r.committed) { toast('다른 친구의 문제가 진행 중이에요. 끝나면 내 주세요!'); return false; }
+  } catch (e) { logError('quiz post', e); toast(friendlyError(e)); return false; }
+  if (prev && prev !== id) { remove(R(room, 'quiz', 'guesses', prev)).catch(() => {}); remove(R(room, 'quiz', 'hints', prev)).catch(() => {}); }
+  play('note_arrive', 0.7);
+  return true;
+}
+// 문제 끝내기: 맞힘(win) · 문제 낸 사람이 끝냄(stop) · 시간 끝(time). 먼저 바꾼 한 명만 보관함 사본을 써요.
+async function finishQuiz(q, how) {
+  const key = q.id + how;
+  if (quizEnding === key) return false;
+  quizEnding = key;
+  const me = members[myUid] || {};
+  let done = null;
+  try {
+    const r = await runTransaction(R(room, 'quiz', 'current'), (cur) => {
+      if (!cur || cur.id !== q.id || cur.status !== 'open') return;
+      if (how === 'time' && cur.endsAt > serverNow()) return;
+      const out = { ...cur, status: 'done', ended: how, endedAt: serverNow() };
+      if (how === 'win') out.winner = { uid: myUid, name: me.name || '', char: me.char || '' };
+      if (how === 'stop') out.endedBy = myUid;
+      return out;
+    });
+    if (r.committed) done = r.snapshot.val();
+  } catch (e) { logError('quiz finish', e); }
+  quizEnding = '';
+  if (!done) return false;
+  // 모두의 보관함으로 (꺼져 있는 친구는 켤 때 받아요)
+  let list = [];
+  try { const s = await get(R(room, 'quiz', 'guesses', q.id)); list = Object.values(s.val() || {}).sort((a, b) => a.ts - b.ts); } catch { /* */ }
+  const copy = {
+    id: done.id, from: done.from, name: done.name || '', char: done.char || '', img: done.img, answer: done.answer,
+    hint1: done.hint1 || '', hint2: done.hint2 || '', ended: done.ended, endedAt: done.endedAt,
+    winner: done.winner ? { name: done.winner.name || '', char: done.winner.char || '' } : null,
+    guesses: list.slice(-30).map((g) => ({ name: String(g.name || '').slice(0, 12), text: String(g.text || '').slice(0, Q_GUESS_MAX), ok: !!g.ok })),
+  };
+  await Promise.all(Object.keys(members).map((u) => set(R(room, 'quizbox', u, done.id), copy).catch((e) => console.warn('quizbox', u, e))));
+  return true;
+}
+
+// 🎨 친구 문제 맞히기
+function openQuizGuess() {
+  closeMenus(); closeQuizPop();
+  if (!quiz) return;
+  if (quizView && quizView.qid === quiz.id) { recenter(quizView.wrap); return; }
+  closeQuizView();
+  const q = quiz;
+  play('note_open', 0.7);
+  const c = charById(q.char);
+  const time = el('div', { class: 'qtime' });
+  const img = el('img', { class: 'qimg', src: q.img, draggable: 'false' });
+  const hintBox = el('div', { class: 'qhints' });
+  let log = el('div');
+  const result = el('div', { class: 'qresult', hidden: true });
+  const input = el('input', { maxlength: Q_GUESS_MAX, placeholder: `답 적기 (${Q_GUESS_MAX}자까지) · Enter` });
+  const mid = el('div', { class: 'qbox hit' }, el('div', { class: 'qin' }, input));
+  const hintBtn = el('button', {});
+  const closeB = el('button', {}, '닫기');
+  const sendB = el('button', { class: 'primary' }, '답 보내기');
+  const lbl = el('span', { class: 'mlbl' }, el('img', { src: `assets/${c.face}` }), `${q.name || '친구'}의 문제`);
+  const { wrap, sheet } = quizSheet([time, img, hintBox, log, result], mid, [lbl, hintBtn, closeB, sendB]);
+  const hints = [q.hint1, q.hint2].filter(Boolean);
+  const view = { wrap, qid: q.id, mode: 'guess', timer: 0 };
+  view.refresh = () => {
+    if (view.ended) return;
+    time.textContent = `⏱ ${leftText(q)} 남음`;
+    hintBox.replaceChildren(...hints.slice(0, quizHintsUsed).map((h, i) => el('div', { class: 'qhint', text: `💡 힌트 ${i + 1}: ${h}` })));
+    const used = Math.min(quizHintsUsed, hints.length);
+    hintBtn.textContent = hints.length ? `💡 힌트 ${used}/${hints.length}` : '힌트 없음';
+    hintBtn.disabled = used >= hints.length;
+    const nl = guessChips(quizGuesses.filter((x) => x.uid !== myUid || !x.ok), false); log.replaceWith(nl); log = nl;
+  };
+  view.end = (fin) => {
+    if (view.ended) return; view.ended = true;
+    quizResultSeen.add(q.id);
+    clearInterval(view.timer);
+    time.textContent = endedLine(fin);
+    result.hidden = false;
+    result.replaceChildren(el('b', { text: `정답: ${fin.answer}` }));
+    const nl = guessChips(quizGuesses, true); log.replaceWith(nl); log = nl;
+    mid.remove(); hintBtn.remove(); sendB.remove();
+    if (fin.winner && fin.winner.uid === myUid) { const me = pets.get(myUid); if (me && !me.hidden) { me.say('🎉 맞혔다!', 2600); voice(me.charId, 'happy', 0.7); } }
+    recenter(wrap);
+    setTimeout(() => { if (quizView === view) { wrap.classList.add('fadeaway'); setTimeout(() => { if (quizView === view) closeQuizView(); }, 400); } }, QUIZ_CLOSE_AFTER);
+  };
+  quizView = view;
+  view.refresh();
+  view.timer = setInterval(() => { if (!view.ended) time.textContent = `⏱ ${leftText(q)} 남음`; }, 1000);
+  closeB.onclick = () => { play('window_close', 0.4); closeQuizView(); refreshQuizDock(); };
+  hintBtn.onclick = async () => {
+    if (quizHintsUsed >= hints.length) return;
+    const n = quizHintsUsed + 1; quizHintsUsed = n; view.refresh(); recenter(wrap);
+    set(R(room, 'quiz', 'hints', q.id, myUid), n).catch((e) => console.warn(e));
+  };
+  const submit = async () => {
+    const text = input.value.trim().slice(0, Q_GUESS_MAX);
+    if (!text || view.ended) { input.focus(); return; }
+    if (!quizOpen() || quiz.id !== q.id) return;
+    if (Date.now() - lastGuess < GUESS_GAP) { toast('천천히 적어 주세요'); return; }
+    lastGuess = Date.now();
+    const ok = qnorm(text) === qnorm(q.answer);
+    const me = members[myUid] || {};
+    input.value = '';
+    try { await push(R(room, 'quiz', 'guesses', q.id), { uid: myUid, name: me.name || '', char: me.char || '', text, ok, ts: serverTimestamp() }); }
+    catch (e) { toast(friendlyError(e)); return; }
+    if (ok) { if (!(await finishQuiz(q, 'win'))) toast('아깝다! 조금 늦었어요'); }
+    else { play('window_close', 0.3); sheet.classList.remove('shake'); void sheet.offsetWidth; sheet.classList.add('shake'); input.focus(); }
+  };
+  sendB.onclick = submit;
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); submit(); } });
+  refreshQuizDock();
+  window.api.focusPet(); setTimeout(() => input.focus(), 60);
+}
+
+// 내가 낸 문제: 진행 중엔 친구들이 적은 답을 보고 [끝내기], 끝나면 결과를 내가 닫을 때까지 보여줘요
+function openQuizMine(fin = null) {
+  closeMenus();
+  const q = fin || quiz; if (!q) return;
+  if (quizView && quizView.qid === q.id && quizView.mode === 'mine') { if (fin) quizView.end(fin); recenter(quizView.wrap); return; }
+  closeQuizView();
+  play('note_open', 0.6);
+  const time = el('div', { class: 'qtime' });
+  const img = el('img', { class: 'qimg', src: q.img, draggable: 'false' });
+  const ansLine = el('div', { class: 'qresult' }, el('b', { text: `정답: ${q.answer}` }));
+  let log = el('div');
+  const stopB = el('button', {}, '🛑 끝내기');
+  const closeB = el('button', { class: 'primary' }, '닫기');
+  const lbl = el('span', { class: 'mlbl', text: '🎨 내가 낸 문제' });
+  const { wrap } = quizSheet([time, img, ansLine, log], null, [lbl, stopB, closeB]);
+  const view = { wrap, qid: q.id, mode: 'mine', timer: 0 };
+  view.refresh = () => {
+    if (view.ended) return;
+    time.textContent = `⏱ ${leftText(q)} 남음`;
+    const nl = guessChips(quizGuesses, true); log.replaceWith(nl); log = nl;
+  };
+  view.end = (f) => {
+    view.ended = true; clearInterval(view.timer); quizResultSeen.add(q.id);
+    time.textContent = endedLine(f);
+    const nl = guessChips(quizGuesses, true); log.replaceWith(nl); log = nl;
+    stopB.remove(); lbl.textContent = '🎨 내 문제 결과'; recenter(wrap);
+  };
+  quizView = view;
+  if (q.status === 'open') { view.refresh(); view.timer = setInterval(() => { if (!view.ended) time.textContent = `⏱ ${leftText(q)} 남음`; }, 1000); }
+  else view.end(q);
+  closeB.onclick = () => { play('window_close', 0.4); closeQuizView(); };
+  stopB.onclick = async () => { stopB.disabled = true; if (!(await finishQuiz(q, 'stop'))) stopB.disabled = false; };
+}
+
+// 친구가 문제를 내면: 화면 가운데 팝업 [나중에] [풀기] → 20초 뒤 🎨 아이콘으로
+function closeQuizPop() { clearTimeout(quizPopTimer); if (quizPopCard) { quizPopCard.remove(); openPops = openPops.filter((p) => p !== quizPopCard); quizPopCard = null; } }
+function showQuizPop(q) {
+  closeQuizPop();
+  const c = charById(q.char);
+  const later = el('button', {}, '나중에');
+  const go = el('button', { class: 'primary' }, '🎨 풀기');
+  const card = centerCard([
+    el('div', { class: 'hd' }, el('img', { src: `assets/${c.face}` }), `${iga(q.name || '친구')} 그림 문제를 냈어요!`, el('span', { class: 't', text: '5분 안에 맞혀요' })),
+    el('img', { class: 'qthumb', src: q.img, draggable: 'false' }),
+    el('div', { class: 'ft' }, later, go)]);
+  card.classList.add('qpop');
+  quizPopCard = card;
+  play('note_arrive', 0.9);
+  later.onclick = () => { closeQuizPop(); refreshQuizDock(); };
+  go.onclick = () => openQuizGuess();
+  quizPopTimer = setTimeout(() => { closeQuizPop(); refreshQuizDock(); }, QUIZ_POP_MS);
+}
+function refreshQuizDock() {
+  const show = quizOpen() && quiz.from !== myUid && !quizPopCard && !(quizView && quizView.qid === quiz.id) && !yielded;
+  if (!show) { if (quizDock) { quizDock.remove(); quizDock = null; } return; }
+  if (!quizDock) {
+    quizDock = el('div', { class: 'dockbtn hit quiz' }, el('div', { class: 'mg', text: '🎨' }), el('img', { class: 'face', draggable: 'false' }), el('div', { class: 'cnt' }), el('div', { class: 'lb', text: '그림 문제' }));
+    quizDock.addEventListener('click', () => openQuizGuess());
+    stage.append(quizDock);
+  }
+  const d = dockPos('quiz');
+  quizDock.style.left = d.x + 'px'; quizDock.style.top = d.y + 'px';
+  quizDock.querySelector('.face').src = `assets/${charById(quiz.char).face}`;
+  quizDock.querySelector('.cnt').textContent = leftText(quiz);
+  quizDock.title = `${quiz.name || '친구'}의 그림 문제 (남은 시간 ${leftText(quiz)})`;
+}
+function quizChanged(q) {
+  const prev = quiz; quiz = q;
+  // 지금 문제의 답 목록·내 힌트 수 지켜보기
+  if (q && q.id !== quizGuessFor) {
+    if (quizGuessOff) quizGuessOff(); if (quizHintOff) quizHintOff();
+    quizGuessFor = q.id; quizGuesses = []; quizHintsUsed = 0;
+    quizGuessOff = onValue(R(room, 'quiz', 'guesses', q.id), (s) => {
+      const v = s.val(); if (!v) return;       // 다음 문제에서 지워지면 마지막 목록을 그대로 둬요
+      quizGuesses = Object.entries(v).map(([id, g]) => ({ id, ...g })).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      if (quizView && quizView.qid === quizGuessFor && quizView.refresh) quizView.refresh();
+    });
+    quizHintOff = onValue(R(room, 'quiz', 'hints', q.id, myUid), (s) => { quizHintsUsed = Math.max(quizHintsUsed, Number(s.val()) || 0); if (quizView && quizView.mode === 'guess' && quizView.refresh) quizView.refresh(); });
+  }
+  if (!q) { refreshQuizDock(); return; }
+  if (q.status === 'open') {
+    if (q.from !== myUid && quizOpen(q) && !quizPopped.has(q.id)) {
+      quizPopped.add(q.id);
+      if (!config.dnd && !(quizView && quizView.mode === 'compose')) showQuizPop(q);
+    }
+  } else if (q.status === 'done') {
+    if (quizPopCard) closeQuizPop();
+    const fresh = serverNow() - (q.endedAt || 0) < 60000;
+    if (quizView && quizView.qid === q.id && quizView.end) quizView.end(q);
+    else if (q.from === myUid && fresh && prev && prev.id === q.id && prev.status === 'open') openQuizMine(q);   // 내 문제가 끝나면 결과를 열어요
+  }
+  refreshQuizDock();
+}
+// 1초마다: 시간이 지난 문제는 누구든 먼저 본 사람이 끝내요
+function quizTick() {
+  if (yielded || !quiz) return;
+  if (quiz.status === 'open' && serverNow() >= quiz.endsAt) finishQuiz(quiz, 'time');
+  if (quizDock) refreshQuizDock();
+}
+function startQuiz() {
+  stoppers.push(onValue(R(room, 'quiz', 'current'), (s) => quizChanged(s.val()), (e) => console.warn('quiz', e)));
+  stoppers.push(onChildAdded(R(room, 'quizbox', myUid), (snap) => {
+    const v = snap.val(); remove(snap.ref).catch(() => {});
+    if (v) archiveQuiz(snap.key, v);
+  }, (e) => console.warn('quizbox', e)));
+}
+// 끝난 그림 문제 → 이 PC 보관함. 결과를 화면에서 못 본 문제는 '새 문제'로 표시(보관함 숫자 배지)
+function archiveQuiz(id, v) {
+  const list = Array.isArray(config.archive) ? config.archive.slice() : [];
+  if (list.some((a) => a.id === 'quiz_' + id)) return;
+  const fresh = !quizResultSeen.has(id);
+  list.unshift({
+    id: 'quiz_' + id, kind: 'quiz', name: v.name || '친구', char: v.char || '', img: v.img, answer: v.answer || '',
+    hint1: v.hint1 || '', hint2: v.hint2 || '', ended: v.ended || 'time', winner: v.winner || null, mine: v.from === myUid,
+    guesses: Array.isArray(v.guesses) ? v.guesses : Object.values(v.guesses || {}), text: '', ts: Number(v.endedAt) || Date.now(), isNew: fresh,
+  });
+  list.sort((a, b) => b.ts - a.ts);
+  config.archive = list.slice(0, ARCHIVE_MAX);
+  window.api.setConfig({ archive: config.archive });
+  refreshBoxDock();
+  if (fresh) bumpBox();
+}
+const newInBox = () => (Array.isArray(config.archive) ? config.archive : []).filter((a) => a.isNew).length;
+let boxDock = null;
+function refreshBoxDock() {
+  const n = yielded ? 0 : newInBox();
+  if (!n) { if (boxDock) { boxDock.remove(); boxDock = null; } return; }
+  if (!boxDock) {
+    boxDock = el('div', { class: 'dockbtn hit box' }, el('div', { class: 'mg', text: '🗂️' }), el('div', { class: 'cnt' }), el('div', { class: 'lb', text: '보관함' }));
+    boxDock.addEventListener('click', () => openArchive());
+    stage.append(boxDock);
+  }
+  const d = dockPos('box');
+  boxDock.style.left = d.x + 'px'; boxDock.style.top = d.y + 'px';
+  boxDock.querySelector('.cnt').textContent = String(n);
+  boxDock.title = `보관함에 새 그림 문제 ${n}개`;
+}
+function bumpBox() { if (!boxDock) return; boxDock.classList.remove('bump'); void boxDock.offsetWidth; boxDock.classList.add('bump'); }
+function openArchivedQuiz(a) {
+  play('note_open', 0.7);
+  if (a.isNew) {
+    config.archive = (config.archive || []).map((x) => (x.id === a.id ? { ...x, isNew: false } : x));
+    window.api.setConfig({ archive: config.archive }); refreshBoxDock();
+  }
+  const c = charById(a.char);
+  const t = new Date(a.ts).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const how = a.ended === 'win' && a.winner ? `🎉 ${iga(a.winner.name || '친구')} 맞혔어요` : a.ended === 'stop' ? '🛑 중간에 끝냈어요' : '⏰ 아무도 못 맞혔어요';
+  const hints = [a.hint1, a.hint2].filter(Boolean).map((h, i) => el('div', { class: 'qhint', text: `💡 힌트 ${i + 1}: ${h}` }));
+  const del = el('button', {}, '🗑️ 지우기');
+  const close = el('button', { class: 'primary' }, '닫기');
+  const lbl = el('span', { class: 'mlbl' }, el('img', { src: `assets/${c.face}` }), `🗂️ ${a.mine ? '내가 낸' : `${a.name}의`} 문제 · ${t}`);
+  const { wrap } = quizSheet([el('div', { class: 'qtime', text: how }), el('img', { class: 'qimg', src: a.img, draggable: 'false' }),
+    el('div', { class: 'qresult' }, el('b', { text: `정답: ${a.answer}` })), ...hints, guessChips(a.guesses || [], true)], null, [lbl, del, close]);
+  wrap.classList.remove('boom');
+  close.onclick = () => { wrap.remove(); openPops = openPops.filter((p) => p !== wrap); };
+  del.onclick = () => { config.archive = (config.archive || []).filter((x) => x.id !== a.id); window.api.setConfig({ archive: config.archive }); close.onclick(); refreshBoxDock(); toast('보관함에서 지웠어요'); };
 }
 
 // ---------------------------------------------------------------- 포춘쿠키
@@ -1248,6 +1636,7 @@ async function yieldHere() {
   await stopPresence();
   for (const n of notes.values()) if (n.el) n.el.remove();
   notes.clear();
+  closeQuizView(); closeQuizPop(); refreshQuizDock(); refreshBoxDock();
   syncPets();
   yieldCard = el('div', { class: 'yield hit' }, '💻 지금은 다른 컴퓨터에서 쓰고 있어요',
     el('button', { class: 'primary', onclick: () => set(R(room, 'active', myUid), { device: config.device, ts: serverTimestamp() }) }, '여기서 쓰기'));
@@ -1284,7 +1673,10 @@ async function main() {
   startPresence();
   startInbox();
   startNotes();
+  startQuiz();
   startActive();
+  setInterval(quizTick, 1000);
+  refreshBoxDock();
   await writeMyStatus();
   play('window_open', 0.5);
   setTimeout(() => { const me = pets.get(myUid); if (me) voice(me.charId, 'default', 0.7); }, 600);

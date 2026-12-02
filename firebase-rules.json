@@ -21,23 +21,45 @@
           "$uid": {
             ".write": "auth != null && auth.uid === $uid",
             ".validate": "newData.hasChildren(['name', 'char']) && root.child('rooms').child($room).child('claims').child(newData.child('char').val()).val() === auth.uid",
-            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12" },
-            "char": { ".validate": "newData.isString()" },
-            "linked": { ".validate": "newData.isBoolean()" },
-            "joinedAt": { ".validate": "newData.isNumber()" },
-            "$other": { ".validate": false }
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12"
+            },
+            "char": {
+              ".validate": "newData.isString()"
+            },
+            "linked": {
+              ".validate": "newData.isBoolean()"
+            },
+            "joinedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         },
         "status": {
           ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
           "$uid": {
             ".write": "auth != null && auth.uid === $uid",
-            "mood": { ".validate": "newData.isString() && newData.val().length <= 30" },
-            "moodDay": { ".validate": "newData.isString() && newData.val().length <= 10" },
-            "hidden": { ".validate": "newData.isBoolean()" },
-            "dnd": { ".validate": "newData.isBoolean()" },
-            "updatedAt": { ".validate": "newData.isNumber()" },
-            "$other": { ".validate": false }
+            "mood": {
+              ".validate": "newData.isString() && newData.val().length <= 30"
+            },
+            "moodDay": {
+              ".validate": "newData.isString() && newData.val().length <= 10"
+            },
+            "hidden": {
+              ".validate": "newData.isBoolean()"
+            },
+            "dnd": {
+              ".validate": "newData.isBoolean()"
+            },
+            "updatedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         },
         "presence": {
@@ -75,6 +97,57 @@
           ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
           "$uid": {
             ".write": "auth != null && auth.uid === $uid"
+          }
+        },
+        "quiz": {
+          ".read": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+          "current": {
+            ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+            ".validate": "!newData.exists() || newData.hasChildren(['id', 'from', 'img', 'answer', 'startedAt', 'endsAt', 'status'])",
+            "img": {
+              ".validate": "newData.isString() && newData.val().length < 500000"
+            },
+            "answer": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12"
+            },
+            "hint1": {
+              ".validate": "newData.isString() && newData.val().length <= 30"
+            },
+            "hint2": {
+              ".validate": "newData.isString() && newData.val().length <= 30"
+            },
+            "status": {
+              ".validate": "newData.val() === 'open' || newData.val() === 'done'"
+            }
+          },
+          "guesses": {
+            ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && !newData.exists()",
+            "$qid": {
+              ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && !newData.exists()",
+              "$gid": {
+                ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid && root.child('rooms').child($room).child('members').child(auth.uid).exists()",
+                ".validate": "newData.hasChildren(['uid', 'text', 'ts']) && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 20"
+              }
+            }
+          },
+          "hints": {
+            ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && !newData.exists()",
+            "$qid": {
+              ".write": "auth != null && root.child('rooms').child($room).child('members').child(auth.uid).exists() && !newData.exists()",
+              "$uid": {
+                ".write": "auth != null && auth.uid === $uid",
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2"
+              }
+            }
+          }
+        },
+        "quizbox": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            "$qid": {
+              ".write": "auth != null && ((!data.exists() && root.child('rooms').child($room).child('members').child(auth.uid).exists() && root.child('rooms').child($room).child('members').child($uid).exists()) || (auth.uid === $uid && !newData.exists()))",
+              ".validate": "!newData.exists() || (newData.hasChildren(['id', 'img', 'answer']) && newData.child('img').isString() && newData.child('img').val().length < 500000)"
+            }
           }
         }
       }

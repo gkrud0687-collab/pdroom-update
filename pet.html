@@ -233,6 +233,39 @@
   .mbar .mlbl img { width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 2px solid var(--lav-l); }
   .mbar .mlbl.sent { color: var(--ok); }
   .mbar button { padding: 5px 12px; border-radius: 999px; font-size: 12.5px; }
+  /* 🎨 그림 맞추기: 확성기 같은 압정 종이 + 아래 흰 입력칸 + 알약 바 */
+  .mwrap.quiz { width: 440px; }
+  .mwrap.quiz .msheet { cursor: default; padding: 52px 34px 70px 40px; gap: 6px; min-height: 0; }
+  .mwrap.quiz .msheet.shake { animation: qshake .35s; }
+  @keyframes qshake { 25% { translate: -6px 0; } 50% { translate: 6px 0; } 75% { translate: -3px 0; } }
+  .qcanvas, .qimg { width: 360px; height: 220px; background: #fff; border-radius: 8px; display: block; margin: 0 auto; box-shadow: 0 0 0 1.5px #e6d8c8; }
+  .qcanvas { cursor: crosshair; touch-action: none; }
+  .qbox { margin: 10px auto 0; width: 400px; box-sizing: border-box; background: rgba(255,255,255,.96); border-radius: 16px; box-shadow: 0 4px 14px rgba(58,51,80,.25); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+  .qin { display: flex; gap: 6px; }
+  .qin input { flex: 1; min-width: 0; border: 2px solid #e3dcf5; background: #fff; border-radius: 8px; padding: 5px 8px; font-size: 13px; }
+  .qtools { display: flex; gap: 6px; justify-content: center; align-items: center; font-size: 12px; color: #6b5040; flex-wrap: wrap; }
+  .qtools i { width: 18px; height: 18px; border-radius: 50%; display: inline-block; border: 2px solid #fff; box-shadow: 0 0 0 1px #bbb; cursor: pointer; }
+  .qtools i.on { box-shadow: 0 0 0 2px #3d2a1c; }
+  .qtools b { background: #fff; border: 1.5px solid #d8c7b4; border-radius: 8px; padding: 1px 7px; font-weight: 700; cursor: pointer; }
+  .qtools b.on { background: #3d2a1c; color: #fff; border-color: #3d2a1c; }
+  .qtime { text-align: center; font-weight: 800; color: #c0392b; font-size: 14px; }
+  .qlog { font-size: 12.5px; color: #6b5040; line-height: 1.6; max-height: 66px; overflow: auto; text-align: center; }
+  .qlog span { display: inline-block; background: #fff; border-radius: 999px; padding: 0 8px; margin: 2px; border: 1.5px solid #e6d8c8; }
+  .qlog span.ok { background: #e3f6e6; border-color: #7cc48a; color: #23743a; font-weight: 800; }
+  .qlog em { color: #a8907c; font-size: 12px; }
+  .qhint { text-align: center; font-size: 13px; color: #3d2a1c; background: #fff8d6; border-radius: 8px; padding: 3px; }
+  .qresult { text-align: center; font-size: 16px; color: #3d2a1c; }
+  .qresult[hidden] { display: none; }
+  .mwrap.quiz .mbar { max-width: none; }
+  .mwrap.quiz .mbar button { white-space: nowrap; }
+  .paper.qpop .qthumb { width: 240px; height: 147px; display: block; margin: 4px auto 0; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1.5px #e6d8c8; }
+  .pop .grid.one button { position: relative; }
+  .pop .grid button { white-space: nowrap; letter-spacing: -.3px; }
+  .pop .badge { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; background: var(--red); color: #fff; font-size: 12px; font-weight: 900; border-radius: 999px; display: grid; place-items: center; }
+  .pop.inbox .irow img.qth { width: 54px; height: 33px; border-radius: 4px; border: 1.5px solid #e6d8c8; }
+  .pop.inbox .in span { white-space: nowrap; }
+  .pop.inbox .in i.new { flex: none; white-space: nowrap; line-height: 16px; font-style: normal; background: var(--red); color: #fff; font-size: 10.5px; font-weight: 900; border-radius: 999px; padding: 0 6px; margin-right: auto; }
+  .pop.inbox .in b { white-space: nowrap; }
 </style>
 </head>
 <body>
