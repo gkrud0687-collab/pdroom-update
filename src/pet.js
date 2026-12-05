@@ -254,8 +254,19 @@ function dragEnd() {
   const d = dragging; dragging = null;
   d.pet.el.classList.remove('held');
   if (d.moved) { d.pet.held = false; d.pet.falling = d.pet.y > 0; d.pet.vy = 0; if (!d.pet.falling) d.pet.playOnce('idle', 500); return; }
-  // 클릭
-  if (d.pet.isMe) openMyMenu(d.pet); else openFriendMenu(d.pet);
+  // 클릭: 두 번 누르면 바로 '방해금지 + 모든 캐릭터 숨기기', 한 번이면 메뉴
+  const now = performance.now();
+  if (lastPetClick && now - lastPetClick.t < DBL_MS) { clearTimeout(lastPetClick.timer); lastPetClick = null; quickHide(); return; }
+  const pet = d.pet;
+  lastPetClick = { t: now, timer: setTimeout(() => { lastPetClick = null; if (pet.isMe) openMyMenu(pet); else openFriendMenu(pet); }, DBL_MS) };
+}
+// 캐릭터를 두 번 누르면: 방해금지 켜기 + 모든 캐릭터 숨기기 (다시 보이려면 작업표시줄 아이콘 메뉴·설정에서 꺼요)
+const DBL_MS = 300;
+let lastPetClick = null, quickHideAt = -1e9;
+function quickHide() {
+  closeMenus(); quickHideAt = performance.now();
+  window.api.setConfig({ dnd: true, hide: { ...(config.hide || {}), all: true } });
+  toast('🙈 방해금지 + 모두 숨기기! 다시 보려면 작업표시줄 아이콘 메뉴에서 꺼 주세요', null, 5000);
 }
 
 // ---------------------------------------------------------------- 메뉴
@@ -1696,7 +1707,7 @@ window.api.onConfig(async (c) => {
   if (!room) return;
   await writeMyStatus();
   if (wasDnd && !c.dnd) { releaseDndQueue(); toast('방해금지를 껐어요'); }
-  else if (!wasDnd && c.dnd) toast('🔕 방해금지: 던지기는 막고, 쪽지는 모아 둘게요');
+  else if (!wasDnd && c.dnd && performance.now() - quickHideAt > 2000) toast('🔕 방해금지: 던지기는 막고, 쪽지는 모아 둘게요');
   syncPets();
 });
 // 업데이트 알림: 누를 때까지 화면 가운데에 남아 있어요
