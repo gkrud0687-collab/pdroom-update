@@ -130,6 +130,7 @@ function trayMenu() {
   return Menu.buildFromTemplate([
     { label: '우가우가', enabled: false },
     { type: 'separator' },
+    { label: '강제 방해금지 모드 끄기', enabled: !!(config.dnd || hide.all || hide.mine), click: () => unhideAll() },
     { label: '방해금지', type: 'checkbox', checked: !!config.dnd, click: (i) => setConfig({ dnd: i.checked }) },
     { label: '그대로 멈춰라', type: 'checkbox', checked: !!config.freeze, click: (i) => setConfig({ freeze: i.checked }) },
     { label: '내 캐릭터 숨기기', type: 'checkbox', checked: !!hide.mine, click: (i) => setConfig({ hide: { ...(config.hide || {}), mine: i.checked } }) },
@@ -242,9 +243,13 @@ function snapIfAsked(win, name) {
   });
 }
 
+// '강제 방해금지 모드 끄기': 방해금지 + 캐릭터 숨기기(모두·나만)를 한 번에 풀어요
+function unhideAll() { setConfig({ dnd: false, hide: { ...(config.hide || {}), all: false, mine: false } }); }
+
 app.on('second-instance', (_e, argv) => {
   if ((argv || []).includes('--quit')) { quitApp(); return; }
   if ((argv || []).includes('--check-update')) { manualCheck(); return; }
+  if ((argv || []).includes('--unhide')) { unhideAll(); return; }
   if (setupWin) setupWin.focus(); else createSettings();
 });
 app.on('window-all-closed', () => { if (quitting || (!petWin && !setupWin)) app.quit(); });
@@ -315,11 +320,14 @@ app.whenReady().then(() => {
       app.setUserTasks([
         { program: process.execPath, arguments: '--check-update', iconPath: process.execPath, iconIndex: 0,
           title: '업데이트 확인', description: '새 버전이 있는지 바로 확인해요' },
+        { program: process.execPath, arguments: '--unhide', iconPath: process.execPath, iconIndex: 0,
+          title: '강제 방해금지 모드 끄기', description: '방해금지와 캐릭터 숨기기를 한 번에 풀어요' },
         { program: process.execPath, arguments: '--quit', iconPath: process.execPath, iconIndex: 0,
           title: '우가우가 끄기', description: '우가우가를 완전히 꺼요' }]);
     } catch { /* 무시 */ }
   }
   loadConfig();
+  if (process.argv.includes('--unhide')) unhideAll();   // 꺼져 있을 때 눌렀으면 켜면서 풀어요
   ensureShortcuts(); // 반드시 loadConfig 뒤에 (설정을 덮어쓰지 않게)
   const fixedRoom = loadBuildConfig().room;
   if (fixedRoom && config.room !== fixedRoom) { config.room = fixedRoom; config.uid = null; config.char = null; saveConfig(); }
