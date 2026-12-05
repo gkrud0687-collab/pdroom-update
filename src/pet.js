@@ -266,7 +266,7 @@ let lastPetClick = null, quickHideAt = -1e9;
 function quickHide() {
   closeMenus(); quickHideAt = performance.now();
   window.api.setConfig({ dnd: true, hide: { ...(config.hide || {}), all: true } });
-  toast('🙈 방해금지 + 모두 숨기기! 다시 보려면 작업표시줄 아이콘 오른쪽 클릭 → '강제 방해금지 모드 끄기'', null, 5000);
+  toast('🙈 방해금지 + 모두 숨기기! 다시 보려면 작업표시줄 아이콘 오른쪽 클릭 → 「강제 방해금지 모드 끄기」', null, 5000);
 }
 
 // ---------------------------------------------------------------- 메뉴
